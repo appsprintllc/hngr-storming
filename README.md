@@ -1,180 +1,107 @@
-# hngr-storming
+# 🌱 hngr-storming
 
-**[English](#english) · [Español](#español) · [Українська](#українська)**
+**Brainstorm a feature with Claude Code on a review page, not in a long chat thread.**
 
----
+[![License: MIT](https://img.shields.io/badge/license-MIT-B4DC7F)](LICENSE)
+[![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-1F261B)](https://claude.com/claude-code)
+[![Live demo](https://img.shields.io/badge/demo-live-FFA0AC)](https://appsprintllc.github.io/hngr-storming/demo/)
 
-## English
+**English** · [Español](README.es.md) · [Українська](README.uk.md)
 
-A [Claude Code](https://claude.com/claude-code) skill that runs a feature brainstorm as **HTML review pages** instead of a thread of chat questions.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/round-dark.png">
+  <img alt="A round page: the title, a legend of tags, and an open question with three options, the recommended one selected" src="docs/images/round-light.png">
+</picture>
 
-Each round is one published page with cards, diagrams, radio options and a comment field under every point. The page builds a reply prompt from your choices and comments. You press **Send** and the reply goes straight back to the Claude Code session, or you copy it and paste it into the chat.
+## 💡 Why
 
-It was built for [HNGR](https://apphngr.com), but the approach works for any product. Replace the HNGR mentions in `SKILL.md` and it is yours.
+Answering one question per message is slow, and it hides the big picture. With this skill, Claude puts every question and every assumption for a round on **one page**. You see the whole plan, comment only where you disagree, and send your answer back in one click.
 
-### Why
+Built by [AppSprint](https://appsprintllc.com) while working on [HNGR](https://apphngr.com).
 
-Reviewing a whole picture is faster than answering one question at a time. On a page you see the mechanism, comment exactly where you disagree, and stay silent where you agree.
+## ▶️ Try it
 
-### How it works
+**[Open the live demo →](https://appsprintllc.github.io/hngr-storming/demo/)**
 
-1. You invoke `/hngr-storming` and describe the feature.
-2. Claude reads the relevant code and documents, then publishes a page as a private claude.ai Artifact:
-   - **open questions** with 2–4 options, the recommended one first;
-   - **points**: a play-back of what Claude understood, with every decision Claude made on its own tagged "my call", so a default you never chose is visible;
-   - **"what is missing"**: a free-form card for everything else.
-3. You answer on the page. The reply prompt at the bottom updates as you type.
-4. You press **Send** (or **Copy** and paste it into the chat).
-5. Claude updates the design and publishes the next round to the same URL, or moves on once everything is approved.
+It's a filled-in round for a made-up plant-care app. Pick options, type a comment, and watch the reply at the bottom rebuild itself. Nothing is sent anywhere: the demo has no Claude session behind it, so it only offers **Copy**.
 
-The substance of the process is [`superpowers:brainstorming`](https://github.com/obra/superpowers): nothing is built before the design is approved, and the handoff goes to `superpowers:writing-plans`. This skill changes only the medium.
+## 🔄 How it works
 
-### The Send button
+```mermaid
+flowchart LR
+  A["💬 You describe a feature"] --> B["🔎 Claude reads the code"]
+  B --> C["📄 Round page"]
+  C --> D["✍️ You pick and comment"]
+  D -->|"📨 Send"| E["🤖 Claude Code"]
+  E -->|"next round, same link"| C
+  E -->|"all approved"| F["📝 Design → plan → build"]
+```
 
-The button uses the Artifact `comments` capability (`sendToClaude`). It posts the generated prompt as a comment on the reply block, and the platform delivers that comment to the Claude Code session that published the page. Claude answers in the chat and in the comment thread.
+Every round page has:
 
-- The button appears only when a session can receive it: Claude Code is running and watching the artifact, and you can edit the artifact.
-- The first press asks for comment permission once.
-- Text over 4 KiB is not sent. The page tells you, and you copy it instead.
-- **Copy** always stays as the fallback.
+- ❓ **Open questions** with 2–4 options, the recommended one first
+- 🏷️ **"my call" tags** on every decision Claude made on its own, so a default you never chose is easy to spot
+- 🆕 **"new" tags** on things that don't exist yet
+- 📊 **Diagrams** where a flow is easier to see than read
+- 💬 **A comment field** under every point. Empty means "agree"
+- 🧾 **A generated reply** that collects your answers and comments
 
-### Install
+Nothing gets built until you approve the design. The process underneath is [`superpowers:brainstorming`](https://github.com/obra/superpowers); this skill changes only how the questions reach you.
+
+## 🧪 Example reply
+
+This is the text the demo builds from one picked option, one free-text answer and one comment:
+
+```text
+My reply on the watering reminders plan.
+
+Open question “Reminder timing”: Send one morning digest at 8:00 listing every plant due today.
+Open question “Snooze”: not decided yet, remind me about it.
+Open question “Travel mode”: Pause reminders and let me share today’s list with whoever is watering.
+
+Changes and comments:
+1. [Reminder flow] Skip the digest on days with only one plant due. Send that one plant as a normal push.
+
+Everything I did not mention is approved. Update the design with these comments and answers, briefly show what changed, and do not move on until I confirm.
+```
+
+## 📨 The Send button
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/reply-dark.png">
+  <img alt="The reply block: the generated text with Send, Copy and Clear comments buttons" src="docs/images/reply-light.png">
+</picture>
+
+**Send** posts the reply as a comment on the page through the Artifact `comments` capability (`sendToClaude`). The comment goes to the Claude Code session that published the page, and Claude answers in the chat and in the comment thread.
+
+The button only appears when a session can receive it: Claude Code is running and watching the page, and you can edit the page. The first press asks for permission to comment.
+
+> [!TIP]
+> A reply over 4 KB can't be sent this way. The page tells you, and you use **Copy** and paste it into the chat instead. **Copy** always works.
+
+## 🚀 Install
 
 ```bash
 git clone https://github.com/appsprintllc/hngr-storming.git ~/.claude/skills/hngr-storming
 ```
 
-Requirements:
-- Claude Code with Artifacts (claude.ai account);
-- the [superpowers](https://github.com/obra/superpowers) plugin (`superpowers:brainstorming`, `superpowers:writing-plans`).
+Then run `/hngr-storming` in Claude Code and describe your feature.
 
-### Files
+You'll need:
+- Claude Code with Artifacts (a claude.ai account)
+- the [superpowers](https://github.com/obra/superpowers) plugin (`superpowers:brainstorming`, `superpowers:writing-plans`)
+
+> [!NOTE]
+> The skill was written for HNGR and its pages are in Ukrainian by default. To use it for another product, replace the HNGR mentions in `SKILL.md`. To change the language, translate the static strings in the template and the `CFG.t` texts in its script. The [demo](docs/demo/index.html) is an English version you can copy from.
+
+## 📁 Files
 
 | File | What it is |
 |---|---|
-| `SKILL.md` | the skill: when it triggers, how a round is built, how a reply is taken |
-| `assets/page-template.html` | the page template: styles, card kinds, and the script that builds the reply prompt and sends it |
+| `SKILL.md` | The skill: when it triggers, how a round is built, how a reply is taken |
+| `assets/page-template.html` | The page template: styles, card kinds, and the script that builds and sends the reply |
+| `docs/demo/index.html` | The live demo, an English round for a made-up app |
 
-The page text is Ukrainian by default. To use another language, translate the static strings in the template and the `CFG.t` wording in its script.
+## 📄 License
 
-### License
-
-[MIT](LICENSE)
-
----
-
-## Español
-
-Una skill de [Claude Code](https://claude.com/claude-code) que lleva una lluvia de ideas sobre una funcionalidad como **páginas HTML de revisión**, en lugar de una cadena de preguntas en el chat.
-
-Cada ronda es una página publicada con tarjetas, diagramas, opciones de radio y un campo de comentario bajo cada punto. La página arma un prompt de respuesta a partir de tus elecciones y comentarios. Pulsas **Enviar** y la respuesta vuelve directamente a la sesión de Claude Code, o la copias y la pegas en el chat.
-
-Se creó para [HNGR](https://apphngr.com), pero el enfoque sirve para cualquier producto. Cambia las menciones de HNGR en `SKILL.md` y es tuya.
-
-### Por qué
-
-Revisar el panorama completo es más rápido que responder una pregunta tras otra. En una página ves el mecanismo, comentas justo donde no estás de acuerdo y no dices nada donde sí lo estás.
-
-### Cómo funciona
-
-1. Invocas `/hngr-storming` y describes la funcionalidad.
-2. Claude lee el código y los documentos relevantes y publica una página como Artifact privado de claude.ai:
-   - **preguntas abiertas** con 2–4 opciones, la recomendada primero;
-   - **puntos**: lo que Claude entendió, con cada decisión que tomó por su cuenta marcada como «mi elección», para que veas cualquier valor por defecto que no elegiste;
-   - **«qué falta»**: una tarjeta libre para todo lo demás.
-3. Respondes en la página. El prompt de respuesta de abajo se actualiza mientras escribes.
-4. Pulsas **Enviar** (o **Copiar** y lo pegas en el chat).
-5. Claude actualiza el diseño y publica la siguiente ronda en la misma URL, o continúa cuando todo está aprobado.
-
-El fondo del proceso es [`superpowers:brainstorming`](https://github.com/obra/superpowers): no se construye nada antes de aprobar el diseño, y el traspaso va a `superpowers:writing-plans`. Esta skill solo cambia el medio.
-
-### El botón Enviar
-
-El botón usa la capacidad `comments` de los Artifacts (`sendToClaude`). Publica el prompt generado como comentario en el bloque de respuesta, y la plataforma entrega ese comentario a la sesión de Claude Code que publicó la página. Claude responde en el chat y en el hilo del comentario.
-
-- El botón aparece solo cuando una sesión puede recibirlo: Claude Code está en marcha y vigila el artifact, y tú puedes editar el artifact.
-- La primera pulsación pide permiso para comentar una sola vez.
-- Un texto de más de 4 KiB no se envía. La página te lo indica y lo copias en su lugar.
-- **Copiar** siempre queda como alternativa.
-
-### Instalación
-
-```bash
-git clone https://github.com/appsprintllc/hngr-storming.git ~/.claude/skills/hngr-storming
-```
-
-Requisitos:
-- Claude Code con Artifacts (cuenta de claude.ai);
-- el plugin [superpowers](https://github.com/obra/superpowers) (`superpowers:brainstorming`, `superpowers:writing-plans`).
-
-### Archivos
-
-| Archivo | Qué es |
-|---|---|
-| `SKILL.md` | la skill: cuándo se activa, cómo se arma una ronda, cómo se recibe una respuesta |
-| `assets/page-template.html` | la plantilla de página: estilos, tipos de tarjeta y el script que arma el prompt de respuesta y lo envía |
-
-El texto de la página está en ucraniano por defecto. Para usar otro idioma, traduce los textos fijos de la plantilla y los textos de `CFG.t` en su script.
-
-### Licencia
-
-[MIT](LICENSE)
-
----
-
-## Українська
-
-Скіл для [Claude Code](https://claude.com/claude-code), який проводить брейншторм фічі через **HTML-сторінки для рецензії** замість ланцюжка питань у чаті.
-
-Кожен раунд — це одна опублікована сторінка з картками, діаграмами, варіантами відповіді й полем коментаря під кожним пунктом. Сторінка складає текст відповіді з ваших виборів і коментарів. Ви натискаєте **Надіслати**, і відповідь одразу повертається в сесію Claude Code. Або копіюєте її і вставляєте в чат.
-
-Скіл створено для [HNGR](https://apphngr.com), але підхід працює для будь-якого продукту. Замініть згадки HNGR у `SKILL.md`, і він ваш.
-
-### Навіщо
-
-Переглянути всю картину швидше, ніж відповідати на питання по одному. На сторінці видно механізм, можна прокоментувати саме там, де ви не згодні, і промовчати там, де згодні.
-
-### Як це працює
-
-1. Ви викликаєте `/hngr-storming` і описуєте фічу.
-2. Claude читає потрібний код і документи, потім публікує сторінку як приватний Artifact на claude.ai:
-   - **відкриті питання** з 2–4 варіантами, рекомендований — першим;
-   - **пункти**: як Claude зрозумів задачу, де кожне рішення, яке Claude ухвалив сам, позначене «мій вибір», щоб ви бачили кожне значення за замовчуванням, якого не обирали;
-   - **«чого бракує»**: вільна картка для всього іншого.
-3. Ви відповідаєте на сторінці. Текст відповіді внизу оновлюється, поки ви пишете.
-4. Ви натискаєте **Надіслати** (або **Скопіювати** і вставляєте в чат).
-5. Claude оновлює опис і публікує наступний раунд за тим самим посиланням або йде далі, коли все затверджено.
-
-Суть процесу — [`superpowers:brainstorming`](https://github.com/obra/superpowers): нічого не будується до затвердження опису, а далі робота переходить до `superpowers:writing-plans`. Цей скіл змінює лише форму.
-
-### Кнопка «Надіслати»
-
-Кнопка використовує можливість Artifact `comments` (`sendToClaude`). Вона публікує згенерований текст як коментар до блоку відповіді, а платформа доставляє цей коментар у сесію Claude Code, яка опублікувала сторінку. Claude відповідає в чаті та в треді коментаря.
-
-- Кнопка з'являється, лише коли сесія може її прийняти: Claude Code запущено, він стежить за артефактом, а у вас є право редагувати артефакт.
-- Перше натискання один раз просить дозвіл на коментування.
-- Текст понад 4 КБ не надсилається. Сторінка про це скаже, і ви скопіюєте його.
-- **Скопіювати** завжди лишається запасним варіантом.
-
-### Встановлення
-
-```bash
-git clone https://github.com/appsprintllc/hngr-storming.git ~/.claude/skills/hngr-storming
-```
-
-Потрібно:
-- Claude Code з Artifacts (акаунт claude.ai);
-- плагін [superpowers](https://github.com/obra/superpowers) (`superpowers:brainstorming`, `superpowers:writing-plans`).
-
-### Файли
-
-| Файл | Що це |
-|---|---|
-| `SKILL.md` | сам скіл: коли спрацьовує, як будується раунд, як приймається відповідь |
-| `assets/page-template.html` | шаблон сторінки: стилі, типи карток і скрипт, який складає текст відповіді та надсилає його |
-
-Текст сторінки за замовчуванням український. Для іншої мови перекладіть статичні рядки шаблону та тексти `CFG.t` у його скрипті.
-
-### Ліцензія
-
-[MIT](LICENSE)
+[MIT](LICENSE) © AppSprint LLC

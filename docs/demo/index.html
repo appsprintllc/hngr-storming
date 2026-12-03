@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>hngr-storming demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; every point is a row of text + its diagram, with a comment field attached; the generated prompt closes the page. */
+:root{
+  --bg:#F4F3EC; --surface:#FFFFFF; --fg:#1F261B; --muted:#5B6552; --line:#D9D9CC;
+  --lime:#B4DC7F; --butter:#FEFFA5; --coral:#FFA0AC; --new:#3F6B12; --on-lime:#1F261B; --field:#FBFAF5;
+  --sans:"Geist",-apple-system,"Segoe UI",sans-serif; --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1F261B; --surface:#2E3826; --fg:#E7EBDF; --muted:#BCC5B0; --line:#4A5640;
+  --lime:#B4DC7F; --butter:#FEFFA5; --coral:#FFA0AC; --new:#B4DC7F; --on-lime:#1F261B; --field:#252E1F; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#1F261B; --surface:#2E3826; --fg:#E7EBDF; --muted:#BCC5B0; --line:#4A5640;
+  --lime:#B4DC7F; --butter:#FEFFA5; --coral:#FFA0AC; --new:#B4DC7F; --on-lime:#1F261B; --field:#252E1F; color-scheme:dark }
+
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:62ch}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);margin-top:14px}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:20px;padding:2px 9px;vertical-align:middle;white-space:nowrap}
+.tag.own{background:var(--butter);color:#1F261B}
+.tag.open{background:var(--coral);color:#1F261B}
+.tag.new{border:1.5px solid var(--new);color:var(--new)}
+.pt{background:var(--surface);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.pt h2{font-size:22px;line-height:1.2;margin:0;text-wrap:balance}
+.pt ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:66ch}
+.pt p{margin:0;max-width:66ch}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--field)}
+svg{display:block;height:auto;color:var(--fg);font-family:var(--sans)}
+figcaption{font-size:13px;color:var(--muted)}
+.b{fill:none;stroke:currentColor;stroke-width:1.5}
+.n{fill:none;stroke:var(--new);stroke-width:2}
+.f{fill:var(--lime);stroke:none}
+.ln{stroke:currentColor;stroke-width:1.5;fill:none}
+.t{fill:currentColor;font-size:12.5px}
+.tb{fill:currentColor;font-size:12.5px;font-weight:600}
+.tm{fill:var(--muted);font-size:11.5px}
+.tn{fill:var(--new);font-size:12px;font-weight:600}
+.tl{fill:#1F261B;font-size:12.5px;font-weight:600}
+label.c{font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+textarea{font:inherit;font-size:15px;color:var(--fg);background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;resize:vertical;min-height:46px;width:100%;box-sizing:border-box}
+textarea:focus-visible,button:focus-visible,input:focus-visible{outline:2.5px solid var(--new);outline-offset:2px}
+.choice{display:flex;flex-direction:column;gap:8px}
+.choice label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.choice label:has(input:checked){border-color:var(--new);background:var(--field)}
+.choice input{margin-top:5px;accent-color:var(--new)}
+.choice small{display:block;color:var(--muted);font-size:13px}
+.out{background:var(--fg);color:var(--bg);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.out h2{margin:0;font-size:22px}
+.out p{margin:0;font-size:14px;opacity:.8}
+.out textarea{font-family:var(--mono);font-size:13px;min-height:220px;background:var(--bg);color:var(--fg);border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-weight:600;font-size:15px;border:0;border-radius:24px;padding:11px 20px;min-height:44px;cursor:pointer;background:var(--lime);color:var(--on-lime)}
+button.ghost{background:transparent;color:var(--bg);border:1.5px solid currentColor}
+#status{font-size:13px;opacity:.85}
+code{font-family:var(--mono);font-size:.88em}
+@media (max-width:480px){header h1{font-size:30px}.pt,.out{padding:16px;border-radius:20px}}
+.demo-note{font-size:14px;color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px}
+.demo-note a{color:var(--new);font-weight:600}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<div class="wrap">
+<div class="demo-note" id="demo-note">Live demo of <a href="https://github.com/appsprintllc/hngr-storming">hngr-storming</a>, a Claude Code skill. Pick options, leave comments and watch the reply build at the bottom. In a real round, <b>Send</b> delivers it to Claude Code.</div>
+<header>
+  <div class="eyebrow">Questions, round 1 · Example</div>
+  <h1>Watering reminders for Sprout</h1>
+  <p>Sprout tells people which of their plants need care today. This round settles how watering reminders should work before anything gets built.</p>
+  <div class="legend">
+    <span><span class="tag own">my call</span> a decision Claude made, not you</span>
+    <span><span class="tag open">open</span> waiting for your answer</span>
+    <span><span class="tag new">new</span> doesn’t exist yet</span>
+  </div>
+</header>
+
+<section class="pt" data-id="timing" data-title="Reminder timing">
+  <h2>When should a reminder arrive? <span class="tag open">open</span></h2>
+  <p>Sprout already knows each plant’s watering interval. A push can go out at any time we schedule.</p>
+  <div class="choice" role="radiogroup" aria-label="When should a reminder arrive?">
+    <label><input type="radio" name="timing" id="timing-a" value="Send one morning digest at 8:00 listing every plant due today." checked><span><b>A. One morning digest</b> (recommended)<small>One notification a day, easy to act on with coffee. Needs a digest screen.</small></span></label>
+    <label><input type="radio" name="timing" id="timing-b" value="Send a separate push for each plant when it is due."><span><b>B. One push per plant</b><small>Precise, but five plants due means five pings.</small></span></label>
+    <label><input type="radio" name="timing" id="timing-c" value="Show due plants inside the app only, no push."><span><b>C. Only inside the app</b><small>No noise at all, but people who don’t open the app miss it.</small></span></label>
+  </div>
+</section>
+
+<section class="pt" data-id="snooze" data-title="Snooze">
+  <h2>What does “Snooze” do? <span class="tag open">open</span></h2>
+  <p>Every reminder gets a Snooze button.</p>
+  <div class="choice" role="radiogroup" aria-label="What does Snooze do?">
+    <label><input type="radio" name="snooze" id="snooze-a" value="Snooze moves the reminder to tomorrow morning."><span><b>A. Move to tomorrow</b> (recommended)<small>Simple, and it matches the daily digest.</small></span></label>
+    <label><input type="radio" name="snooze" id="snooze-b" value="Snooze lets the person pick a time."><span><b>B. Pick a time</b><small>More flexible, one more screen to build.</small></span></label>
+  </div>
+</section>
+
+<section class="pt" data-id="travel" data-title="Travel mode" data-ask>
+  <h2>What should happen while people are away? <span class="tag open">open</span></h2>
+  <p>Someone leaves for a week and a friend waters the plants. In your own words: what should Sprout do?</p>
+</section>
+
+<section class="pt" data-id="flow" data-title="Reminder flow">
+  <h2>How a reminder reaches the person</h2>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 720 110" width="720" role="img" aria-label="Plant schedules feed a new daily job at 7:55 that sends one morning digest push; when nothing is due, nothing is sent.">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect class="b" x="10" y="20" width="150" height="46" rx="10"/><text class="tb" x="85" y="40" text-anchor="middle">Plant schedules</text><text class="tm" x="85" y="56" text-anchor="middle">interval per plant</text>
+      <line class="ln" x1="160" y1="43" x2="268" y2="43" marker-end="url(#a1)"/><text class="tm" x="214" y="36" text-anchor="middle">due today?</text>
+      <rect class="n" x="270" y="20" width="170" height="46" rx="10"/><text class="tn" x="355" y="40" text-anchor="middle">Daily job</text><text class="tm" x="355" y="56" text-anchor="middle">7:55 local time</text>
+      <line class="ln" x1="440" y1="43" x2="548" y2="43" marker-end="url(#a1)"/><text class="tm" x="494" y="36" text-anchor="middle">1 push</text>
+      <rect class="f" x="550" y="20" width="160" height="46" rx="10"/><text class="tl" x="630" y="48" text-anchor="middle">Morning digest</text>
+      <path class="ln" d="M355 66V92H630V68" stroke-dasharray="5 4" marker-end="url(#a1)"/><text class="tm" x="492" y="86" text-anchor="middle">nothing due → nothing sent</text>
+    </svg>
+    </div>
+    <figcaption>One job per person, in their own time zone. The dashed path is the quiet day.</figcaption>
+  </figure>
+  <ul>
+    <li>Watering intervals already live on each plant.</li>
+    <li>The daily job runs in each person’s own time zone <span class="tag own">my call</span></li>
+    <li>A digest screen listing today’s plants <span class="tag new">new</span></li>
+  </ul>
+</section>
+
+<section class="pt" data-id="scope" data-title="Not in this version">
+  <h2>Not in this version</h2>
+  <ul>
+    <li>Fertilizer and repotting reminders.</li>
+    <li>Smart intervals from local weather <span class="tag own">my call</span></li>
+  </ul>
+</section>
+
+<section class="pt" data-id="general" data-title="General">
+  <h2>What’s missing</h2>
+  <p>Anything that didn’t fit a point above.</p>
+</section>
+
+<section class="out" aria-labelledby="outh">
+  <h2 id="outh">Reply for the next step</h2>
+  <p>Built from your comments and your answers to the open questions. You can edit it by hand; a new edit to a comment above rewrites it.</p>
+  <textarea id="prompt" spellcheck="false" aria-label="Generated reply for the next step"></textarea>
+  <div class="row"><button id="send" type="button" hidden>Send</button><button id="copy" type="button">Copy</button><button id="clear" type="button" class="ghost">Clear comments</button><span id="status" role="status"></span></div>
+</section>
+</div>
+
+
+<script>
+(function(){
+  // Everything subject-specific lives here; the code below the config is not edited.
+  var CFG={
+    key:'hngr-storming-demo-sprout-r1',
+    subject:'the watering reminders plan',
+    doc:'',
+    next:'the written design',
+    t:{
+      commentLabel:function(title){return 'Comment on “'+title+'”'},
+      commentHint:'What to change or add. Empty = agree.',
+      answerLabel:function(title){return 'Your answer to “'+title+'”'},
+      answerHint:'In your own words.',
+      head:function(subject,doc){return 'My reply on '+subject+(doc?' ('+doc+')':'')+'.'},
+      question:function(title){return 'Open question “'+title+'”: '},
+      undecided:'not decided yet, remind me about it.',
+      changes:'Changes and comments:',
+      withComments:'Everything I did not mention is approved. Update the design with these comments and answers, briefly show what changed, and do not move on until I confirm.',
+      approved:function(next){return 'No remarks, everything is approved. Take my answers into account, if any, and move on to the next step: '+next+'.'},
+      pending:'No other remarks for now. Some open questions are unanswered: do not move on until I answer them.',
+      selected:'Text selected. Copy it with your keyboard.',
+      copied:'Copied.',
+      cleared:'Comments cleared.',
+      sending:'Sending…',
+      sent:'Sent to Claude Code. The reply appears in the chat and in the comment thread.',
+      noSession:'No Claude Code session is listening to this page. Copy the text and paste it instead.',
+      tooLong:'Too long to send (4 KB limit). Copy it and paste it instead.',
+      sendFailed:'Could not send. Copy the text and paste it instead.'
+    }
+  };
+  var T=CFG.t, saved={}; try{saved=JSON.parse(localStorage.getItem(CFG.key)||'{}')||{}}catch(e){}
+  var pts=[].slice.call(document.querySelectorAll('.pt')), out=document.getElementById('prompt'), status=document.getElementById('status');
+  function field(s){return document.getElementById('c-'+s.dataset.id)}
+  function radiosOf(s){return [].slice.call(s.querySelectorAll('.choice input[type=radio]'))}
+  function isAsk(s){return s.hasAttribute('data-ask')}
+  pts.forEach(function(s){
+    var l=document.createElement('label'); l.className='c'; l.textContent=isAsk(s)?T.answerLabel(s.dataset.title):T.commentLabel(s.dataset.title);
+    var t=document.createElement('textarea'); t.id='c-'+s.dataset.id; t.rows=isAsk(s)?2:1; t.placeholder=isAsk(s)?T.answerHint:T.commentHint;
+    t.value=(saved.c&&saved.c[s.dataset.id])||''; t.addEventListener('input',build); l.appendChild(t); s.appendChild(l);
+    radiosOf(s).forEach(function(r){ if(saved.q&&saved.q[s.dataset.id]===r.id) r.checked=true; r.addEventListener('change',build); });
+  });
+  function build(){
+    var c={}, q={}, answers=[], lines=[], n=0, unanswered=0;
+    pts.forEach(function(s){
+      var v=field(s).value.trim(), rs=radiosOf(s), pick=rs.filter(function(r){return r.checked})[0];
+      if(v) c[s.dataset.id]=v;
+      if(rs.length){ if(pick) q[s.dataset.id]=pick.id; else unanswered++; answers.push(T.question(s.dataset.title)+(pick?pick.value:T.undecided)); }
+      if(isAsk(s)){ if(!v) unanswered++; answers.push(T.question(s.dataset.title)+(v||T.undecided)); }
+      else if(v){ n++; lines.push(n+'. ['+s.dataset.title+'] '+v); }
+    });
+    var p=T.head(CFG.subject,CFG.doc)+'\n\n';
+    if(answers.length) p+=answers.join('\n')+'\n\n';
+    if(n) p+=T.changes+'\n'+lines.join('\n')+'\n\n'+T.withComments;
+    else if(!unanswered) p+=T.approved(CFG.next);
+    else p+=T.pending;
+    out.value=p;
+    try{localStorage.setItem(CFG.key,JSON.stringify({c:c,q:q}))}catch(e){}
+  }
+  document.getElementById('copy').addEventListener('click',function(){
+    function fallback(){ out.focus(); out.select(); status.textContent=T.selected; }
+    try{ navigator.clipboard.writeText(out.value).then(function(){status.textContent=T.copied},fallback); }catch(e){ fallback(); }
+  });
+  document.getElementById('clear').addEventListener('click',function(){
+    pts.forEach(function(s){ field(s).value=''; radiosOf(s).forEach(function(r){r.checked=false}); }); build(); status.textContent=T.cleared;
+  });
+  // Send: posts the prompt as a comment sent to Claude, which reaches the Claude Code session that published
+  // this page. Shown only while a session can receive it; Copy stays the fallback everywhere else.
+  var sendBtn=document.getElementById('send'), cm=null;
+  function refreshSend(){
+    if(!cm){ sendBtn.hidden=true; return; }
+    cm.canSendToClaude().then(function(s){ sendBtn.hidden=(s!=='available'); },function(){ sendBtn.hidden=true; });
+  }
+  if(window.claude&&typeof window.claude.use==='function'){
+    window.claude.use('comments').then(function(c){ cm=c; refreshSend(); },function(){});
+  }
+  sendBtn.addEventListener('click',function(){
+    var text=out.value.trim(); if(!cm||!text) return;
+    if(new TextEncoder().encode(text).length>4096){ status.textContent=T.tooLong; return; }
+    sendBtn.disabled=true; status.textContent=T.sending;
+    cm.anchorFor(document.querySelector('.out'))
+      .then(function(a){ return cm.sendToClaude({anchor:a,text:text}); })
+      .then(function(){ status.textContent=T.sent; },
+            function(e){ var code=e&&e.code; status.textContent=(code==='claude_unavailable')?T.noSession:T.sendFailed;
+                         if(code==='forbidden'||code==='not_granted'||code==='capability_disabled'||code==='capability_removed') cm=null;
+                         refreshSend(); })
+      .then(function(){ sendBtn.disabled=false; });
+  });
+  build();
+})();
+</script>
+<script>
+(function(){
+  // Demo only: start from a realistic filled-in state on the first visit; "#shot" and "#shot-reply" set up the README screenshots.
+  var shot=location.hash.indexOf('#shot')===0;
+  if(shot){ document.getElementById('demo-note').hidden=true; document.getElementById('send').hidden=false; } // a real round inside claude.ai shows Send
+  if(location.hash==='#shot-reply') [].forEach.call(document.querySelectorAll('header,.pt'),function(el){el.hidden=true});
+  var saved=null; try{saved=localStorage.getItem('hngr-storming-demo-sprout-r1')}catch(e){}
+  if(saved && !shot) return;
+  function set(id,v){var el=document.getElementById(id); if(el){el.value=v; el.dispatchEvent(new Event('input'));}}
+  set('c-travel','Pause reminders and let me share today’s list with whoever is watering.');
+  set('c-flow','Skip the digest on days with only one plant due. Send that one plant as a normal push.');
+})();
+</script>
+</body>
+</html>
