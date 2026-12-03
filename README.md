@@ -10,7 +10,7 @@ A [Claude Code](https://claude.com/claude-code) skill that runs a feature brains
 
 Each round is one published page with cards, diagrams, radio options and a comment field under every point. The page builds a reply prompt from your choices and comments. You press **Send** and the reply goes straight back to the Claude Code session, or you copy it and paste it into the chat.
 
-It was built for the HNGR projects (`hngr-mobile`, `hngr-backend`, `hngr-landing`), but the approach works for any project. Replace the project names in `SKILL.md` and it is yours.
+It was built for [HNGR](https://apphngr.com), but the approach works for any product. Replace the HNGR mentions in `SKILL.md` and it is yours.
 
 ### Why
 
@@ -69,7 +69,7 @@ Una skill de [Claude Code](https://claude.com/claude-code) que lleva una lluvia 
 
 Cada ronda es una página publicada con tarjetas, diagramas, opciones de radio y un campo de comentario bajo cada punto. La página arma un prompt de respuesta a partir de tus elecciones y comentarios. Pulsas **Enviar** y la respuesta vuelve directamente a la sesión de Claude Code, o la copias y la pegas en el chat.
 
-Se creó para los proyectos HNGR (`hngr-mobile`, `hngr-backend`, `hngr-landing`), pero el enfoque sirve para cualquier proyecto. Cambia los nombres de los proyectos en `SKILL.md` y es tuya.
+Se creó para [HNGR](https://apphngr.com), pero el enfoque sirve para cualquier producto. Cambia las menciones de HNGR en `SKILL.md` y es tuya.
 
 ### Por qué
 
@@ -128,7 +128,7 @@ El texto de la página está en ucraniano por defecto. Para usar otro idioma, tr
 
 Кожен раунд — це одна опублікована сторінка з картками, діаграмами, варіантами відповіді й полем коментаря під кожним пунктом. Сторінка складає текст відповіді з ваших виборів і коментарів. Ви натискаєте **Надіслати**, і відповідь одразу повертається в сесію Claude Code. Або копіюєте її і вставляєте в чат.
 
-Скіл створено для проєктів HNGR (`hngr-mobile`, `hngr-backend`, `hngr-landing`), але підхід працює для будь-якого проєкту. Замініть назви проєктів у `SKILL.md`, і він ваш.
+Скіл створено для [HNGR](https://apphngr.com), але підхід працює для будь-якого продукту. Замініть згадки HNGR у `SKILL.md`, і він ваш.
 
 ### Навіщо
 
